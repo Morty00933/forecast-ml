@@ -14,3 +14,7 @@ catboost_info/
 *.parquet
 *.csv
 *.log
+
+.coverage*
+_site/
+htmlcov/

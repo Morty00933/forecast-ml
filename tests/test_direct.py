@@ -1,7 +1,6 @@
 import unittest
 
 import numpy as np
-
 from forecast_ml import allocate, design, fit_weight, predict
 
 
@@ -18,7 +17,7 @@ class Direct(unittest.TestCase):
         models, w, totals = run()
         x[:, 104:] = 99999
         again, w2, _ = run()
-        self.assertEqual(len(models), 5)
+        self.assertEqual(len(models), 6)
         self.assertEqual(w, w2)
         for name, p in models.items():
             self.assertEqual(p.shape, (5, 52))

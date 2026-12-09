@@ -1,5 +1,4 @@
 import numpy as np
-
 from forecast_ml import predict
 
 history = np.random.default_rng(1).poisson(30, (12, 104))
