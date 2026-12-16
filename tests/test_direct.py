@@ -5,6 +5,23 @@ from forecast_ml import allocate, design, fit_weight, predict
 
 
 class Direct(unittest.TestCase):
+    def test_diagnostics_preserve_predictions(self):
+        x = np.random.default_rng(16).poisson(25, (4, 104))
+        normal = predict(x, list("aabb"))[0]
+        for panel in (x, x * 0):
+            d = {}
+            output = predict(panel, list("aabb"), diagnostics=d)[0]
+            for name in ("Ridge", "LightGBM", "CatBoost"):
+                self.assertEqual(len(d[name]), 15)
+                self.assertTrue(np.all(np.asarray(d[name]) >= 0))
+                self.assertEqual(bool(sum(d[name])), bool(panel.any()))
+            times = [v for k, v in d.items() if k.endswith("_ms")]
+            self.assertEqual(len(times), 6)
+            self.assertGreaterEqual(min(times), 0)
+            if panel.any():
+                for name in normal:
+                    np.testing.assert_array_equal(output[name], normal[name])
+
     def test_holdout_and_groups(self):
         x = np.random.default_rng(17).poisson(9, (5, 156))
         x[1, :100] = 0
