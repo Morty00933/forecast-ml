@@ -5,6 +5,20 @@ from forecast_ml import allocate, design, fit_weight, predict
 
 
 class Direct(unittest.TestCase):
+    def test_local_shap_reconstructs_both_trees(self):
+        x = np.random.default_rng(42).poisson(25, (4, 104))
+        for history in (x, x * 0):
+            parts = {}
+            panels = predict(history, list("aabb"), allowed=[True] * 3 + [False],
+                             contributions=parts)[0]
+            for name in ("LightGBM", "CatBoost"):
+                self.assertEqual(parts[name].shape, (4, 52, 16))
+                self.assertFalse(parts[name][-1].any())
+                np.testing.assert_allclose(
+                    np.maximum(0, parts[name].sum(axis=-1)),
+                    panels[name + " · прямой прогноз"], atol=1e-7,
+                )
+
     def test_diagnostics_preserve_predictions(self):
         x = np.random.default_rng(16).poisson(25, (4, 104))
         normal = predict(x, list("aabb"))[0]
